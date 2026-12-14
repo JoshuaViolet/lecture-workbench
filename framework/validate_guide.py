@@ -182,9 +182,11 @@ class TagBalance(HTMLParser):
 def lint_mcq(mcq):
     """Return warnings about patterns students can exploit without knowing the material."""
     warnings = []
-    n = len(mcq)
+    # Authors can rebalance their own options, but quoted questions keep their original wording.
+    authored = [m for m in mcq if not m.get("src", "").strip()]
+    n = len(authored)
     if n >= 4:
-        longest = sum(1 for m in mcq
+        longest = sum(1 for m in authored
                       if len(m["opts"][m["ans"]]) > max(len(o) for i, o in enumerate(m["opts"]) if i != m["ans"]))
         if longest / n > MCQ_LONGEST_LIMIT:
             warnings.append(f"the correct option is the strictly longest one in {longest}/{n} questions "

@@ -88,6 +88,34 @@ def test_longest_answer_warns_above_forty_percent(make_subject):
     assert "longest one in 2/4 questions (limit 40%)" in out
 
 
+def test_sourced_questions_do_not_trigger_the_length_warning(make_subject):
+    mcq = [{"q": f"q{i}", "opts": ["one", "a longer answer"], "ans": 1, "exp": "e",
+            "src": f"Workbook §2, Q{i + 1}"} for i in range(4)]
+    code, out = lint(make_subject, mcq, "--strict")
+    assert code == 0 and "longest one in" not in out, out
+
+
+def test_length_warning_counts_only_authored_questions(make_subject):
+    # Two long answers among four authored questions, but only two among six overall.
+    mcq = [{"q": f"q{i}", "opts": ["one", "a longer answer"], "ans": int(i < 2), "exp": "e"}
+           for i in range(6)]
+    mcq[0]["src"] = "  "
+    mcq[1]["src"] = ""
+    mcq[4]["src"] = mcq[5]["src"] = "Workbook"
+    code, out = lint(make_subject, mcq, "--strict")
+    assert code == 1 and "longest one in 2/4 questions" in out, out
+    # With only three authored questions the sample is too small to warn.
+    code, out = lint(make_subject, mcq[:3] + mcq[4:], "--strict", name="small")
+    assert code == 0 and "longest one in" not in out, out
+
+
+def test_sourced_questions_keep_the_other_checks(make_subject):
+    item = {"q": "Which shape?", "opts": ["circle", "square"], "ans": 0,
+            "exp": "Option A is correct.", "src": "Workbook"}
+    code, out = lint(make_subject, [item, item], "--strict")
+    assert code == 1 and "duplicate question" in out and "refer to options by letter" in out, out
+
+
 def test_one_stem_over_different_code_is_not_a_duplicate(make_subject):
     # "What does this print?" over different code is a different question each time
     ask = {"q": "What does this print?", "opts": ["0", "1", "2", "3"], "exp": "e"}
