@@ -82,7 +82,8 @@ LARGE_GUIDE_BYTES = 25 * 1024 * 1024
 SCHEMA = {
     "flashcards": {"front": (str, True), "back": (str, True), "type": (str, False)},
     "mcqData": {"q": (str, True), "opts": (list, True), "ans": (int, True), "exp": (str, True),
-                "code": (str, False), "fig": (str, False), "fig_alt": (str, False), "shuffle": (bool, False)},
+                "code": (str, False), "fig": (str, False), "fig_alt": (str, False), "shuffle": (bool, False),
+                "src": (str, False)},
     "termLexicon": {"keys": (list, True), "term": (str, True), "ipa": (str, False),
                     "chunks": (str, False), "parts": (str, False), "hook": (str, False)},
 }

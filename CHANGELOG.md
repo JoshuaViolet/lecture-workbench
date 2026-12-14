@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.3
+
+### Added
+- Questions in `mcqData` now accept an optional source label such as `"src": "Workbook §2, Q4"`. The label stays in the generated HTML.
+
+### Fixed
+- The answer-length check now counts only questions with a missing or blank source label. It runs when at least four such questions remain. This lets authors keep quoted options intact while still catching clues in their own questions. Duplicate detection and the other checks still cover the full set.
+
 ## 0.3.2
 
 ### Added

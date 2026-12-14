@@ -7,9 +7,11 @@ Turn lecture notes into a **single, self-contained HTML study guide** that works
 
 **[Live demo](https://joshuaviolet.github.io/lecture-workbench/)** · [架构说明 / Architecture](docs/architecture.md) · [中文说明](README.zh-CN.md)
 
+I built **32 offline guides** for **3 of my university courses**. The latest versions contain **449 multiple-choice questions** and **632 flashcards** in total. To see how one fits together, open the [source files for the binary search demo](subjects/demo-binary-search).
+
 ![A demo guide with a highlight across bold text, a margin note and a term card](docs/screenshot.png)
 
-> Status: **v0.3, early**. I built this for my own university courses and extracted it into a reusable tool. The page interface comes in Simplified Chinese (default) or English. Open problems are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+> **[v0.3.3](CHANGELOG.md)** · The interface supports Simplified Chinese (default) and English. See [known issues](KNOWN_ISSUES.md).
 
 ## Features
 
@@ -97,7 +99,14 @@ Save the files as UTF-8 (with or without a byte-order mark). A file in another e
 }
 ```
 
-`ans` is the 0-based index of the correct option in `opts`. Add `"shuffle": false` to a question whose options must stay in order. A question about code puts the code in an optional `"code"` field, shown under the stem in a monospace block with its line breaks and indentation kept; an option that contains a line break (`\n`) is shown as code too. A question about a diagram puts the image in `"fig"` (a file in `assets/`) with `"fig_alt"` saying what it shows: the build embeds it, and it appears under the stem, opens full size and is printed with the answer key. A term in `content.html` gets a hover card when it is written as
+For each question in `mcqData`, `ans` is the zero-based index of the correct option in `opts`. Optional fields let you control how the question works.
+
+- Use `"shuffle": false` when the options need to stay in order.
+- Put a code sample in `code` to preserve indentation and line breaks below the question. Options containing a line break also render as code.
+- Use `fig` for an image in `assets/` and `fig_alt` to describe it. The embedded image opens at full size on click and prints with the answer key.
+- For a question quoted verbatim, add a source label such as `"src": "Workbook §2, Q4"`. The validator excludes this question only from the answer-length check, so you can keep the original wording. The label stays in the HTML. Use a reference you can share.
+
+A term in `content.html` gets a hover card when it is written as
 
 ```html
 <span class="term"><span class="en">Binary search</span> <span class="zh">(二分查找)</span></span>
@@ -127,9 +136,11 @@ Coming from the older `data.js` format: `python3 framework/migrate_datajs.py sub
 | structure | broken `#anchors`, `getElementById` targets that don't exist, undefined inline handlers, unbalanced tags, unfilled placeholders, script syntax errors |
 | offline | local files the page points to that don't exist. Warnings, never failures: anything it would load from the network (a CDN script, a web font, a hotlinked image, an iframe), which won't show offline, and files the guide needs beside it |
 | content | raw LaTeX in prose or data (there is no math renderer; code and amounts such as "$5 to $10" are not taken for LaTeX); terms with no term card: text marked `span.en`, and English in `<strong>` in a guide with the Chinese interface (with the English interface, bold is taken for emphasis) |
-| teaching-quality lint | the correct option being the only longest one in more than 40% of questions, question-type tags in stems (`Mechanism: …`), explanations that name options by letter although options are shuffled, answers clustered on one letter in fixed-order questions, duplicate questions |
+| teaching-quality lint | answer-length clues, question-type tags in stems (`Mechanism: …`), explanations that name options by letter although options are shuffled, answers clustered on one letter in fixed-order questions, duplicate questions |
 
-Lint findings are warnings; `--strict` turns them into failures. Without Node.js, the syntax check and the term-card audit are skipped and the summary says so.
+The answer-length check runs when at least four questions have a missing or blank `src`. It warns if the correct option is strictly longer than every other option in more than 40% of those questions.
+
+Lint findings are warnings by default. `--strict` turns them into failures. Without Node.js, the syntax check and the term-card audit are skipped and the summary says so.
 
 ## Development
 
